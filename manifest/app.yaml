@@ -1,0 +1,23 @@
+apiVersion: x.within.website/v1
+kind: App
+metadata:
+  name: agents
+  namespace: ci
+
+spec:
+  image: registry.int.xeserv.us/xeiaso.net/agents:latest
+  autoUpdate: true
+  port: 8080
+
+  ingress:
+    enabled: true
+    host: agents.xeiaso.net
+
+  env:
+    - name: NODE_ENV
+      value: production
+
+  secrets:
+    - name: zohar-creds
+      itemPath: "vaults/REPLACE_ME/items/REPLACE_ME"
+      environment: true
