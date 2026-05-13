@@ -1,0 +1,96 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: agents-build-test-deploy
+  namespace: ci
+
+spec:
+  description: |
+    The CI/CD pipeline for @xeiaso.net/agents — runs typecheck/tests in a
+    stock node:22 image, then builds and pushes the production Docker image.
+  params:
+    - name: repo-url
+      type: string
+      description: "Git repo to clone"
+      default: "https://tangled.org/xeiaso.net/agents"
+    - name: branch
+      type: string
+      description: "Git branch to operate against"
+    - name: commit
+      type: string
+      description: "Git revision to check out"
+    - name: actor
+      type: string
+      description: "Tangled actor"
+    - name: docker-image-base
+      type: string
+      description: "Prefix for production docker images"
+      default: "registry.int.xeserv.us/xeiaso.net/agents"
+  workspaces:
+    - name: repo-data
+      description: |
+        Cloned repo files.
+    - name: dockerconfig-atcr
+      description: |
+        Docker config for pushing images to atcr.
+  tasks:
+    - name: fix-permissions
+      taskRef:
+        name: fix-permissions
+      workspaces:
+        - name: dir
+          workspace: repo-data
+    - name: clone-repo
+      runAfter: ["fix-permissions"]
+      taskRef:
+        name: git-clone
+      workspaces:
+        - name: output
+          workspace: repo-data
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.commit)
+    - name: node-test
+      runAfter: ["clone-repo"]
+      workspaces:
+        - name: source
+          workspace: repo-data
+      taskSpec:
+        workspaces:
+          - name: source
+            mountPath: /src
+        steps:
+          - name: typecheck-and-test
+            image: node:22
+            workingDir: $(workspaces.source.path)/repo
+            script: |
+              #!/usr/bin/env bash
+              set -euo pipefail
+              npm ci
+              npm run typecheck
+              npm run --if-present test
+    - name: docker-build
+      runAfter: ["node-test"]
+      workspaces:
+        - name: source
+          workspace: repo-data
+        - name: dockerconfig
+          workspace: dockerconfig-atcr
+      taskRef:
+        name: kaniko
+      params:
+        - name: IMAGE
+          value: $(params.docker-image-base):latest
+        - name: DOCKERFILE
+          value: ./Dockerfile
+        - name: EXTRA_ARGS
+          value:
+            [
+              "--destination=$(params.docker-image-base):$(params.commit)",
+              "--destination=$(params.docker-image-base):$(params.branch)",
+              "--cache",
+              "--cache-repo=$(params.docker-image-base)/cache:latest",
+              "--label=org.tangled.actor=$(params.actor)",
+            ]
