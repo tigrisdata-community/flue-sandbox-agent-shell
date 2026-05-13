@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+.git
+.claude
+CLAUDE.md
+README.md
+*.log
