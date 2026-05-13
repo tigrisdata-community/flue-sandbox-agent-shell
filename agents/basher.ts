@@ -1,15 +1,24 @@
 import type { FlueContext } from '@flue/sdk/client';
+import { createWorkspace, teardownWorkspace } from '@tigrisdata/agent-kit';
 import { TigrisShell } from '@tigrisdata/agent-shell';
 import * as v from 'valibot';
 import { agentShell } from '../connectors/agent-shell';
 
 export const triggers = { webhook: true };
 
-export default async function ({ init, payload }: FlueContext) {
+export default async function ({ init, payload, runId }: FlueContext) {
+  const created = await createWorkspace(`basher-${runId}`, {
+    ttl: { days: 1 },
+    enableSnapshots: true,
+    credentials: { role: 'Editor' },
+  });
+  if (created.error) throw created.error;
+  const workspace = created.data;
+
   const shell = new TigrisShell({
-    accessKeyId: process.env.TIGRIS_STORAGE_ACCESS_KEY_ID,
-    secretAccessKey: process.env.TIGRIS_STORAGE_SECRET_ACCESS_KEY,
-    bucket: process.env.TIGRIS_STORAGE_BUCKET,
+    accessKeyId: workspace.credentials?.accessKeyId,
+    secretAccessKey: workspace.credentials?.secretAccessKey,
+    bucket: workspace.bucket,
   });
 
   const harness = await init({
@@ -36,8 +45,9 @@ Request: ${payload.task}`,
         }),
       },
     );
+    await shell.flush();
     return data;
   } finally {
-    await shell.flush();
+    await teardownWorkspace(workspace);
   }
 }
