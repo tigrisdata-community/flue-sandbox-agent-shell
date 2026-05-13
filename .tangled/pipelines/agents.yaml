@@ -1,0 +1,13 @@
+when:
+  - event: ["push"]
+    branch: ["main"]
+
+engine: tack
+
+tack:
+  tekton:
+    pipeline: agents-build-test-deploy
+    workspaces:
+      - name: repo-data
+        access_modes: ["ReadWriteOnce"]
+        storage: 4Gi
