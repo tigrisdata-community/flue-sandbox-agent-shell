@@ -1,0 +1,31 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: agents-m-
+  namespace: ci
+
+spec:
+  params:
+    - name: commit
+      value: main
+    - name: branch
+      value: main
+    - name: actor
+      value: did:plc:e5nncb3dr5thdkjir5cfaqfe
+  pipelineRef:
+    name: agents-build-test-deploy
+  taskRunTemplate:
+    serviceAccountName: default
+  timeouts:
+    pipeline: 1h0m0s
+  workspaces:
+    - name: repo-data
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 4Gi
+    - name: dockerconfig-atcr
+      secret:
+        secretName: atcr
