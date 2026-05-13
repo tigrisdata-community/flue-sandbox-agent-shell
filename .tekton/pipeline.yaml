@@ -12,7 +12,7 @@ spec:
     - name: repo-url
       type: string
       description: "Git repo to clone"
-      default: "https://tangled.org/xeiaso.net/agents"
+      default: "https://knot.alrest.xeiaso.net/did:plc:byt44ngiesq2yrfmqirbrhrl"
     - name: branch
       type: string
       description: "Git branch to operate against"
@@ -43,7 +43,7 @@ spec:
     - name: clone-repo
       runAfter: ["fix-permissions"]
       taskRef:
-        name: git-clone
+        name: git-clone-naive
       workspaces:
         - name: output
           workspace: repo-data
@@ -91,6 +91,10 @@ spec:
               "--destination=$(params.docker-image-base):$(params.commit)",
               "--destination=$(params.docker-image-base):$(params.branch)",
               "--cache",
-              "--cache-repo=$(params.docker-image-base)/cache:latest",
+              "--cache-copy-layers",
+              "--cache-run-layers",
+              "--cache-repo=$(params.docker-image-base)/cache",
               "--label=org.tangled.actor=$(params.actor)",
+              "--snapshot-mode=redo",
+              "--use-new-run",
             ]
