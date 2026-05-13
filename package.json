@@ -8,10 +8,13 @@
     "build": "flue build --target node",
     "start": "node dist/server.mjs",
     "typecheck": "tsc --noEmit",
-    "deploy:ci": "kubectl apply -k .tekton"
+    "deploy:ci": "kubectl apply -k .tekton",
+    "deploy:ci:invoke": "kubectl create -f .tekton/testrun.yaml"
   },
   "dependencies": {
     "@flue/sdk": "^0.5.3",
+    "@tigrisdata/agent-shell": "^0.6.1",
+    "just-bash": "^2.14.2",
     "valibot": "^1.4.0"
   },
   "devDependencies": {
