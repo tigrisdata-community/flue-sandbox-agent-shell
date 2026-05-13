@@ -16,8 +16,13 @@ spec:
   env:
     - name: NODE_ENV
       value: production
+    - name: TIGRIS_STORAGE_BUCKET
+      value: xe-agents
 
   secrets:
+    - name: tigris
+      itemPath: "vaults/lc5zo4zjz3if3mkeuhufjmgmui/items/zlpxa45wrrbfbhsgazm7uhrhcm"
+      environment: true
     - name: zohar-creds
-      itemPath: "vaults/REPLACE_ME/items/REPLACE_ME"
+      itemPath: "vaults/lc5zo4zjz3if3mkeuhufjmgmui/items/uxslff27psn4soai7utt43lcbi"
       environment: true
