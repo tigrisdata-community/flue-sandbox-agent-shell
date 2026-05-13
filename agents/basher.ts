@@ -7,7 +7,8 @@ import { agentShell } from '../connectors/agent-shell';
 export const triggers = { webhook: true };
 
 export default async function ({ init, payload, runId }: FlueContext) {
-  const created = await createWorkspace(`basher-${runId}`, {
+  const workspaceName = `basher-${runId}`.toLowerCase().replace(/[^a-z0-9.-]/g, '-');
+  const created = await createWorkspace(workspaceName, {
     ttl: { days: 1 },
     enableSnapshots: true,
     credentials: { role: 'Editor' },

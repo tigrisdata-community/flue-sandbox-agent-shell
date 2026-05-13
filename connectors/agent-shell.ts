@@ -7,13 +7,20 @@
  *
  * @example
  * ```typescript
+ * import { createWorkspace, teardownWorkspace } from '@tigrisdata/agent-kit';
  * import { TigrisShell } from '@tigrisdata/agent-shell';
  * import { agentShell } from './connectors/agent-shell';
  *
+ * const { data: workspace } = await createWorkspace('agent-workspace-abc', {
+ *   ttl: { days: 1 },
+ *   enableSnapshots: true,
+ *   credentials: { role: 'Editor' },
+ * });
+ *
  * const shell = new TigrisShell({
- *   accessKeyId: process.env.TIGRIS_STORAGE_ACCESS_KEY_ID,
- *   secretAccessKey: process.env.TIGRIS_STORAGE_SECRET_ACCESS_KEY,
- *   bucket: process.env.TIGRIS_STORAGE_BUCKET,
+ *   accessKeyId: workspace.credentials?.accessKeyId,
+ *   secretAccessKey: workspace.credentials?.secretAccessKey,
+ *   bucket: workspace.bucket,
  * });
  *
  * const harness = await init({
@@ -24,8 +31,9 @@
  *
  * try {
  *   await session.prompt('write a CSV of fib(10) to /workspace/fib.csv');
- * } finally {
  *   await shell.flush();
+ * } finally {
+ *   await teardownWorkspace(workspace);
  * }
  * ```
  */
