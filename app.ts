@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 
 registerProvider('zohar', {
   api: 'openai-completions',
-  baseUrl: 'http://100.117.67.239:8080/v1',
+  baseUrl: 'https://zohar.automuse.art/v1',
   apiKey: process.env.ZOHAR_API_KEY,
 });
 
