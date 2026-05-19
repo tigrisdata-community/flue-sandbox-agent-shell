@@ -8,7 +8,7 @@ The bucket is provisioned by [`@tigrisdata/agent-kit`](https://www.npmjs.com/pac
 
 `agents/content-review.ts` is a trust & safety reviewer. Point it at a bucket of mixed content and it will:
 
-1. Fork the bucket so the working copy is disposable.
+1. Fork the bucket so the working copy is disposable and so any mistakes don't delete data for good.
 2. Mount the fork at `/workspace` through `TigrisShell`.
 3. Walk the tree, classify each file, and return a structured report (`{ report, flagged_paths }`).
 4. Flush the shell so any moves persist back to the fork.
@@ -24,13 +24,12 @@ The reviewer prompt lives inline in `content-review.ts`. It is explicit about wh
 
 - Node 22+
 - A Tigris bucket and access key with permission to fork it
-- An LLM provider key — the agent calls `zohar/qwen3.6` by default (configured in `app.ts`)
+- An LLM provider key for the model configured in `app.ts`
 
 Copy `.env.example` to `.env` and fill in:
 
-```
+```text
 ANTHROPIC_API_KEY=        # optional, only if you switch the model
-ZOHAR_API_KEY=
 TIGRIS_STORAGE_ACCESS_KEY_ID=
 TIGRIS_STORAGE_SECRET_ACCESS_KEY=
 TIGRIS_STORAGE_BUCKET=    # the canonical bucket to fork from
@@ -74,7 +73,7 @@ agents/
   content-review.ts     # the agent handler + reviewer prompt
 connectors/
   agent-shell.ts        # adapts TigrisShell to Flue's SandboxFactory
-app.ts                  # provider registration (zohar) + Hono app
+app.ts                  # provider registration + Hono app
 manifest/app.yaml       # deploy manifest
 Dockerfile              # production image
 ```

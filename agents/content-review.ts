@@ -24,7 +24,7 @@ export default async function ({ init, payload, runId }: FlueContext) {
 
   const harness = await init({
     sandbox: agentShell(shell),
-    model: 'zohar/qwen3.6',
+    model: 'anthropic/claude-opus-4-7',
   });
   const session = await harness.session();
 
